@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d5e1df">
+<title>黄山云径 · 一日徒步沙盘</title>
+<meta name="description" content="从汤口到慈光阁，沿三维黄山沙盘漫游后山上、前山下的一日路线。查看各段路况、景点实拍和晨昏光影。">
+<link rel="icon" href="assets/mark.svg">
+<link rel="preload" href="assets/day.webp" as="image">
+<link rel="preload" href="assets/song.woff" as="font" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+<div id="sky" aria-hidden="true"><div id="dawn"></div><div id="dusk"></div></div>
+<div id="sunbirds" aria-hidden="true"><svg viewBox="0 0 129 45" width="129" height="45"><path d="M4 22q6-2 9 3 2-6 10-8-7 4-9.5 11Q10 24 4 22M31 10q7 0 12 6 3-4 12-4-9 2-12 7-5-7-12-9M74 27q8-1 12 4 3-6 10-7-7 3-10 10-4-5-12-7M104 5q6 0 10 5 4-3 10-1-7 0-10 3-4-5-10-7" fill="#4d6262"/></svg></div>
+<div id="shadow"></div>
+<div id="viewport" tabindex="0" aria-label="黄山三维沙盘。拖动旋转，滚轮或双指缩放，键盘方向键旋转，加减键缩放，Home 键复位。">
+ <canvas id="model" aria-hidden="true"></canvas>
+ <div id="mist" aria-hidden="true"><div></div><div></div><div></div></div>
+ <canvas id="route" aria-hidden="true"></canvas>
+ <div id="labels"></div>
+ <div id="tip"></div>
+</div>
+<div id="loading"><img width="58" height="46" src="assets/mark.svg" alt=""><span>山径铺展中</span></div>
+<header>
+ <div class="identity">
+  <div class="name"><img src="assets/mark.svg" width="60" height="51" alt=""><h1>黄山云径</h1><span class="seal">一日</span></div>
+  <button class="subtitle" data-do="info" title="行程与游览须知">后山上<span>·</span>前山下<i></i>一日徒步<svg><use href="#info"/></svg></button>
+ </div>
+ <nav aria-label="沙盘视图">
+   <div class="period glass" role="group" aria-label="光影时段">
+    <button data-time="0" aria-pressed="false"><svg><use href="#sunrise"/></svg>清晨</button>
+    <button data-time="1" aria-pressed="true"><svg><use href="#sun"/></svg>日间</button>
+    <button data-time="2" aria-pressed="false"><svg><use href="#sunset"/></svg>傍晚</button>
+   </div>
+   <button class="circle glass" id="sound" data-do="sound" aria-label="开启山林声" aria-pressed="false" title="开启山林声"><svg><use href="#mute"/></svg></button>
+   <button class="circle glass" id="full" data-do="full" aria-label="全屏" title="全屏"><svg><use href="#expand"/></svg></button>
+ </nav>
+</header>
+<div class="tools" aria-label="视角控制">
+ <button class="glass" id="mobilePlayer" data-do="play" hidden></button>
+ <button class="glass" data-do="home" title="回到全景" aria-label="回到全景"><svg><use href="#focus"/></svg></button>
+ <div class="zoom glass">
+  <button data-do="plus" aria-label="放大" title="放大"><svg><use href="#plus"/></svg></button>
+  <button data-do="minus" aria-label="缩小" title="缩小"><svg><use href="#minus"/></svg></button>
+ </div>
+ <button id="tags" class="glass" data-do="tags" title="隐藏标注" aria-label="隐藏标注" aria-pressed="true"><svg><use href="#pin"/></svg></button>
+</div>
+<div class="legend">
+ <span><b></b>景区大巴</span><span><b></b>上山步道</span><span><b></b>下山步道</span>
+</div>
+<div class="guide"><span><svg><use href="#mouse"/></svg>拖动旋转</span><span>滚轮缩放</span><span>点击路线或景点查看详情</span></div>
+<section class="dock glass" aria-label="一日路线">
+ <div class="player">
+  <button id="play" data-do="play" aria-label="播放路线漫游" title="播放路线漫游"><svg><use href="#playIcon"/></svg></button>
+  <div><strong id="playLabel">路线漫游</strong><span id="playStatus">全程概览</span></div>
+ </div>
+ <div class="scroll"><div id="profile"></div></div>
+</section>
+<aside id="details" class="glass" aria-label="路线详情" hidden></aside>
+<div id="live" role="status" class="sr"></div>
+<dialog id="about">
+ <button data-do="dismiss" class="close" aria-label="关闭"><svg><use href="#close"/></svg></button>
+ <h2>黄山一日徒步</h2>
+ <p>从汤口镇南大门换乘中心坐景区大巴到云谷寺，徒步上后山。在光明顶打卡、吃午饭，再由前山步行下到慈光阁，当天离山，不住山顶。</p>
+ <h3>怎么逛沙盘</h3>
+ <p>拖动旋转，滚轮或双指缩放。按住 Shift 拖动可以平移，双击空白处回到全景。点击景点看实拍，点击彩色路线看路况。播放漫游会依次展示九段路，随时可暂停。</p>
+ <h3>冬季出行提示</h3>
+ <p>2026 年 11 月 13 日，景区通告百步云梯莲花洞栈道因维修封闭。出发前请在黄山旅游官方平台确认恢复情况，遇到封闭路段按现场指引调整行程。</p>
+ <p>按景区常规冬季公告，12 月 1 日至 3 月 4 日开放时间为 8:00–16:40，下行换乘车运营至 17:10。全程徒步时间紧，须提前核对当日末班车及天气，预留返程时间。</p>
+ <p class="note">模型为游线示意，地形、比例、光影和用时均供预览。时间估算不含排队、拍照与午饭。请以当日公告和路牌为准。</p>
+ <div class="refs">
+ <a href="https://www.jfdaily.com/sgh/detail?id=4093520" target="_blank" rel="noopener">步道维修通告</a>
+ <a href="https://www.thepaper.cn/newsDetail_forward_32699594" target="_blank" rel="noopener">运营时间公告</a>
+ <a href="https://m.wh.bendibao.com/tour/70898.shtm" target="_blank" rel="noopener">用时参考</a>
+ </div>
+</dialog>
+<dialog id="photoView"><div id="photoBody"></div></dialog>
+<noscript>请开启 JavaScript 以查看三维沙盘。</noscript>
+</main>
+<script type="module" src="explore.js"></script>
+</body></html>
